@@ -2,7 +2,7 @@
 title: 모바일 청첩장 (Wedding)
 period: 26.10 — 26.11
 type: 개인 프로젝트
-summary: 언니 결혼식을 위해 Claude와 함께 기획부터 배포까지 혼자 만든 모바일 청첩장
+summary: 언니 결혼식을 위해 기획부터 배포까지 혼자 끄적끄적 만들어본 모바일 청첩장! 
 tech: [Next.js, TypeScript, Tailwind CSS, Supabase, Vercel, Kakao API, Claude Code]
 github: https://github.com/Kejeong/Wedding
 link: https://jseh-wedding.vercel.app
