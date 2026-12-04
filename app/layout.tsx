@@ -7,6 +7,7 @@ import Toolbar from "@/components/Toolbar";
 import { getCategoryCounts, getPosts, getProjects } from "@/lib/content";
 import { profile } from "@/lib/profile";
 import { hasPublicFile } from "@/lib/files";
+import { getNoteTopicCounts } from "@/lib/notes";
 import "./globals.css";
 
 const pretendard = localFont({
@@ -47,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MenuBar />
         <div className="desk">
           <div className="win">
-            <Sidebar categories={getCategoryCounts()} postCount={postCount} projectCount={projectCount} pdfs={pdfs} />
+            <Sidebar categories={getCategoryCounts()} noteTopics={getNoteTopicCounts()} postCount={postCount} projectCount={projectCount} pdfs={pdfs} />
             <div className="pane">
               <Toolbar />
               <main className="main">{children}</main>

@@ -1,8 +1,12 @@
 ---
-title: Let's Encrypt로 팔레트에 HTTPS 붙이기
+title: Let's Encrypt로 팔레트에 HTTPS 인증서 적용
 date: 2026-11-11
 category: BackEnd
-tags: [HTTPS, Nginx, Let's Encrypt, 팔레트]
+tags:
+  - HTTPS
+  - Nginx
+  - Let's Encrypt
+  - 팔레트
 cover: 80 → 443 · Let's Encrypt
 summary: 인증서 발급부터 http → https 전환, 90일마다 돌아오는 자동 갱신과 실패 알림까지
 ---

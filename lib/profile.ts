@@ -6,8 +6,6 @@ export const profile = {
     "실제 서비스를 2년간 개발하고 운영하면서 유지보수가 얼마나 중요한지 배웠습니다. 기능을 만들기 전에 무엇이 문제인지부터 정리하고, 동시성과 데이터 정합성까지 생각해서 오래 쓸 수 있는 구조를 고민합니다",
   email: "keunjeong613@gmail.com",
   github: "https://github.com/Kejeong",
-  // 노션 스터디 노트 (사이드바 기록 메뉴 아래)
-  notion: "https://almond-collar-aba.notion.site/STUDY-3328151da0e1803da0bfeff683cc9710",
   photo: "/profile.jpg",
   // public 폴더에 같은 이름으로 PDF를 넣으면 사이드바 메뉴에서 열린다
   resumePdf: "/resume.pdf",

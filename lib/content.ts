@@ -3,6 +3,7 @@ import path from "path";
 import matter from "gray-matter";
 import { marked } from "marked";
 import { fromObsidian } from "./obsidian";
+import { getAllNotes, getNoteSource } from "./notes";
 
 const root = path.join(process.cwd(), "content");
 
@@ -74,7 +75,7 @@ function readDir(dir: string) {
     });
 }
 
-// [[위키링크]] 대상 찾기: 글 slug·제목, 프로젝트 slug·제목 순서
+// [[위키링크]] 대상 찾기: 글, 프로젝트, 스터디 노트 순서 (slug 또는 제목)
 function resolveLink(target: string): string | undefined {
   const key = target.toLowerCase();
   const post = readDir("posts").find(
@@ -85,6 +86,8 @@ function resolveLink(target: string): string | undefined {
     (p) => p.slug.toLowerCase() === key || String(p.data.title ?? "").toLowerCase() === key,
   );
   if (project) return `/projects/${project.slug}`;
+  const note = getAllNotes().find((n) => n.slug.toLowerCase() === key || n.title.toLowerCase() === key);
+  if (note) return `/notes/${note.topic}/${note.slug}`;
   return undefined;
 }
 
@@ -156,4 +159,11 @@ export function getErd(slug: string) {
 
 export function getErdSlugs() {
   return readDir("erds").map((p) => p.slug);
+}
+
+// 스터디 노트 한 편 (목록·순서는 lib/notes.ts)
+export function getNote(topic: string, slug: string) {
+  const n = getNoteSource(topic, slug);
+  if (!n) return null;
+  return { meta: n.meta, html: render(n.content) };
 }
