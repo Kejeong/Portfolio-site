@@ -5,3 +5,8 @@ out
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Obsidian (볼트 = content 폴더)
+content/.obsidian
+content/.trash
+public/attachments

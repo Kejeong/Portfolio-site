@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
 import { marked } from "marked";
+import { fromObsidian } from "./obsidian";
 
 const root = path.join(process.cwd(), "content");
 
@@ -73,6 +74,24 @@ function readDir(dir: string) {
     });
 }
 
+// [[위키링크]] 대상 찾기: 글 slug·제목, 프로젝트 slug·제목 순서
+function resolveLink(target: string): string | undefined {
+  const key = target.toLowerCase();
+  const post = readDir("posts").find(
+    (p) => !p.data.draft && (p.slug.toLowerCase() === key || String(p.data.title ?? "").toLowerCase() === key),
+  );
+  if (post) return `/blog/${post.slug}`;
+  const project = readDir("projects").find(
+    (p) => p.slug.toLowerCase() === key || String(p.data.title ?? "").toLowerCase() === key,
+  );
+  if (project) return `/projects/${project.slug}`;
+  return undefined;
+}
+
+function render(content: string) {
+  return marked.parse(fromObsidian(content, resolveLink)) as string;
+}
+
 export function getPosts(): PostMeta[] {
   return readDir("posts")
     .filter((p) => !p.data.draft)
@@ -82,10 +101,10 @@ export function getPosts(): PostMeta[] {
 
 export function getPost(slug: string) {
   const p = readDir("posts").find((x) => x.slug === slug);
-  if (!p) return null;
+  if (!p || p.data.draft) return null;
   return {
     meta: toPostMeta(slug, p.data, p.content),
-    html: marked.parse(p.content) as string,
+    html: render(p.content),
   };
 }
 
@@ -113,7 +132,7 @@ export function getProject(slug: string) {
   if (!p) return null;
   return {
     meta: { slug, ...(p.data as Omit<ProjectMeta, "slug">) },
-    html: marked.parse(p.content) as string,
+    html: render(p.content),
   };
 }
 
@@ -121,7 +140,7 @@ export function getProject(slug: string) {
 export function getPlan(slug: string) {
   const p = readDir("plans").find((x) => x.slug === slug);
   if (!p) return null;
-  return { title: (p.data.title as string) ?? "기획서", html: marked.parse(p.content) as string };
+  return { title: (p.data.title as string) ?? "기획서", html: render(p.content) };
 }
 
 export function getPlanSlugs() {
@@ -132,7 +151,7 @@ export function getPlanSlugs() {
 export function getErd(slug: string) {
   const p = readDir("erds").find((x) => x.slug === slug);
   if (!p) return null;
-  return { title: (p.data.title as string) ?? "ERD", html: marked.parse(p.content) as string };
+  return { title: (p.data.title as string) ?? "ERD", html: render(p.content) };
 }
 
 export function getErdSlugs() {
