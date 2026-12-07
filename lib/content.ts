@@ -29,7 +29,6 @@ export type PostMeta = {
   summary: string;
   cover?: string;
   category?: string; // categories의 slug
-  minutes: number;
 };
 
 export type ProjectMeta = {
@@ -47,10 +46,6 @@ export type ProjectMeta = {
   order: number;
 };
 
-function readingMinutes(content: string) {
-  return Math.max(1, Math.round(content.replace(/\s/g, "").length / 500));
-}
-
 function toPostMeta(slug: string, data: Record<string, any>, content: string): PostMeta {
   return {
     slug,
@@ -60,7 +55,6 @@ function toPostMeta(slug: string, data: Record<string, any>, content: string): P
     summary: data.summary ?? "",
     cover: data.cover,
     category: toCategorySlug(data.category),
-    minutes: readingMinutes(content),
   };
 }
 

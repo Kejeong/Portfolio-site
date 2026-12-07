@@ -17,6 +17,8 @@ tech:
   - AWS
   - Grafana
 github: https://github.com/Kejeong/Palette_BE
+apiDocs: /projects/palette-api-docs.html
+demo: /projects/palette-demo.mp4
 order: 1
 ---
 

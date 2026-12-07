@@ -3,12 +3,19 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState } from "react";
 import { profile } from "@/lib/profile";
 
 type Props = {
   categories: { slug: string; name: string; count: number }[];
-  noteTopics: { slug: string; name: string; icon: string; count: number }[];
+  noteGroups: {
+    name: string;
+    icon: string;
+    count: number;
+    topics: { slug: string; name: string; icon: string; count: number }[];
+  }[];
   postCount: number;
+  paletteCount: number;
   projectCount: number;
   pdfs: { resume: boolean; portfolio: boolean };
 };
@@ -47,14 +54,24 @@ const icons = {
     <svg viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1.5" /><path d="M2 6h12" /><path d="M6.5 8.5l-1.5 1.5 1.5 1.5M9.5 8.5l1.5 1.5-1.5 1.5" /></svg>
   ),
   infra: <svg viewBox="0 0 16 16"><path d="M4.5 12.5a3 3 0 0 1-.3-6 4 4 0 0 1 7.6-.8 3.4 3.4 0 0 1 .2 6.8z" /></svg>,
+  palette: (
+    <svg viewBox="0 0 16 16"><path d="M8 2a6 6 0 0 0 0 12c1 0 1.5-.6 1.5-1.3 0-.9-.8-1.2-.8-2 0-.7.6-1.2 1.4-1.2H12a2 2 0 0 0 2-2C14 4.5 11.3 2 8 2z" /><circle cx="5" cy="7" r=".6" /><circle cx="7.5" cy="4.8" r=".6" /><circle cx="10.5" cy="5.3" r=".6" /></svg>
+  ),
   monitoring: <svg viewBox="0 0 16 16"><rect x="2" y="2.5" width="12" height="11" rx="1.5" /><path d="M4 10l2.2-2.5 2 1.8L12 5" /></svg>,
 };
 
-export default function Sidebar({ categories, noteTopics, postCount, projectCount, pdfs }: Props) {
+export default function Sidebar({ categories, noteGroups, postCount, paletteCount, projectCount, pdfs }: Props) {
   const pathname = decodeURI(usePathname());
+  // 대분류 펼침 상태. 누른 적 없으면 지금 보는 페이지가 속한 대분류만 펼친다
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const isOpen = (key: string, hasActive: boolean) => toggled[key] ?? hasActive;
+  const toggle = (key: string, hasActive: boolean) => setToggled((t) => ({ ...t, [key]: !isOpen(key, hasActive) }));
+  const chevron = (open: boolean) => (
+    <svg className={`sb-chev${open ? " open" : ""}`} viewBox="0 0 16 16" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
+  );
 
-  const item = (href: string, icon: React.ReactNode, label: string, count?: number, active?: boolean) => (
-    <Link key={href} href={href} className={`sb-link${active ? " on" : ""}`}>
+  const item = (href: string, icon: React.ReactNode, label: string, count?: number, active?: boolean, sub?: boolean) => (
+    <Link key={href} href={href} className={`sb-link${sub ? " sub" : ""}${active ? " on" : ""}`}>
       {icon}
       <span>{label}</span>
       {count !== undefined && <small>{count}</small>}
@@ -117,35 +134,61 @@ export default function Sidebar({ categories, noteTopics, postCount, projectCoun
             icons.doc,
             "전체 글",
             postCount,
-            pathname === "/blog" || pathname.startsWith("/blog/tag/") || (pathname.startsWith("/blog/") && !pathname.startsWith("/blog/category/")),
+            pathname === "/blog" ||
+              (pathname.startsWith("/blog/tag/") && pathname !== "/blog/tag/팔레트") ||
+              (pathname.startsWith("/blog/") && !pathname.startsWith("/blog/category/") && !pathname.startsWith("/blog/tag/")),
           )}
-          {categories.map((c) =>
-            item(
-              `/blog/category/${c.slug}`,
-              icons[c.slug as keyof typeof icons],
-              c.name,
-              c.count,
-              pathname === `/blog/category/${c.slug}`,
-            ),
-          )}
+          {(() => {
+            const active = pathname === "/blog/tag/팔레트";
+            const subActive = pathname.startsWith("/blog/category/");
+            const open = isOpen("palette", active || subActive);
+            return [
+              <div key="palette" className="sb-row">
+                {item("/blog/tag/팔레트", icons.palette, "팔레트", paletteCount, active)}
+                <button type="button" className="sb-tg" aria-label="팔레트 하위 분류 펼치기" aria-expanded={open} onClick={() => toggle("palette", active || subActive)}>
+                  {chevron(open)}
+                </button>
+              </div>,
+              ...(open
+                ? categories.map((c) =>
+                    item(`/blog/category/${c.slug}`, icons[c.slug as keyof typeof icons], c.name, c.count, pathname === `/blog/category/${c.slug}`, true),
+                  )
+                : []),
+            ];
+          })()}
 
           <div className="grp">스터디 노트</div>
           {item(
             "/notes",
             icons.book,
             "전체 노트",
-            noteTopics.reduce((sum, t) => sum + t.count, 0),
+            noteGroups.reduce((sum, g) => sum + g.count, 0),
             pathname === "/notes",
           )}
-          {noteTopics.map((t) =>
-            item(
-              `/notes/${t.slug}`,
-              icons[t.icon as keyof typeof icons],
-              t.name,
-              t.count,
-              pathname === `/notes/${t.slug}` || pathname.startsWith(`/notes/${t.slug}/`),
-            ),
-          )}
+          {noteGroups.map((g) => {
+            const icon = icons[g.icon as keyof typeof icons];
+            const topicActive = (slug: string) => pathname === `/notes/${slug}` || pathname.startsWith(`/notes/${slug}/`);
+            // 주제가 하나뿐이고 이름이 같으면 대분류가 바로 그 주제로 간다
+            if (g.topics.length === 1 && g.topics[0].name === g.name) {
+              const t = g.topics[0];
+              return item(`/notes/${t.slug}`, icon, g.name, t.count, topicActive(t.slug));
+            }
+            const hasActive = g.topics.some((t) => topicActive(t.slug));
+            const open = isOpen(g.name, hasActive);
+            return [
+              <button key={g.name} type="button" className="sb-link sb-head" aria-expanded={open} onClick={() => toggle(g.name, hasActive)}>
+                {icon}
+                <span>{g.name}</span>
+                <small>{g.count}</small>
+                {chevron(open)}
+              </button>,
+              ...(open
+                ? g.topics.map((t) =>
+                    item(`/notes/${t.slug}`, icons[t.icon as keyof typeof icons], t.name, t.count, topicActive(t.slug), true),
+                  )
+                : []),
+            ];
+          })}
         </nav>
       </div>
     </aside>

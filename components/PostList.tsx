@@ -9,7 +9,7 @@ export default function PostList({ posts }: { posts: PostMeta[] }) {
         <Link key={p.slug} href={`/blog/${p.slug}`} className="post">
           <div className="post-body">
             <time>
-              {p.date.replaceAll("-", ".")} · {p.minutes}분 읽기
+              {p.date.replaceAll("-", ".")}
             </time>
             <h3>{p.title}</h3>
             {p.summary && <p>{p.summary}</p>}

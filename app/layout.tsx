@@ -4,10 +4,10 @@ import { Analytics } from "@vercel/analytics/next";
 import MenuBar from "@/components/MenuBar";
 import Sidebar from "@/components/Sidebar";
 import Toolbar from "@/components/Toolbar";
-import { getCategoryCounts, getPosts, getProjects } from "@/lib/content";
+import { getCategoryCounts, getPosts, getProjects, getTags } from "@/lib/content";
 import { profile } from "@/lib/profile";
 import { hasPublicFile } from "@/lib/files";
-import { getNoteTopicCounts } from "@/lib/notes";
+import { getNoteGroups } from "@/lib/notes";
 import "./globals.css";
 
 const pretendard = localFont({
@@ -31,6 +31,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const postCount = getPosts().length;
+  const paletteCount = getTags().find((t) => t.tag === "팔레트")?.count ?? 0;
   const projectCount = getProjects().filter((p) => p.slug !== "cloudlab").length;
   const pdfs = { resume: hasPublicFile(profile.resumePdf), portfolio: hasPublicFile(profile.portfolioPdf) };
 
@@ -48,7 +49,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <MenuBar />
         <div className="desk">
           <div className="win">
-            <Sidebar categories={getCategoryCounts()} noteTopics={getNoteTopicCounts()} postCount={postCount} projectCount={projectCount} pdfs={pdfs} />
+            <Sidebar categories={getCategoryCounts()} noteGroups={getNoteGroups()} postCount={postCount} paletteCount={paletteCount} projectCount={projectCount} pdfs={pdfs} />
             <div className="pane">
               <Toolbar />
               <main className="main">{children}</main>

@@ -8,13 +8,22 @@ import matter from "gray-matter";
 // 사이드바에 보일 주제. 여기 없는 폴더는 사이트에 나오지 않는다
 export const noteTopics = [
   { slug: "java", name: "Java", icon: "java" },
-  { slug: "spring", name: "Spring · JPA", icon: "spring" },
+  { slug: "spring", name: "Spring", icon: "spring" },
   { slug: "spring-security", name: "Spring Security", icon: "lock" },
   { slug: "database", name: "Database", icon: "database" },
   { slug: "vue", name: "Vue", icon: "frontend" },
   { slug: "devops", name: "Git · Docker", icon: "infra" },
   { slug: "ai", name: "AI", icon: "doc" },
 ] as const;
+
+// 사이드바 대분류. 주제 이름이 대분류와 같으면 하위 없이 대분류가 바로 링크가 된다
+export const noteGroups = [
+  { name: "BackEnd", icon: "backend", topics: ["java", "spring", "spring-security"] },
+  { name: "Database", icon: "database", topics: ["database"] },
+  { name: "FrontEnd", icon: "frontend", topics: ["vue"] },
+  { name: "CI/CD", icon: "infra", topics: ["devops"] },
+  { name: "AI", icon: "doc", topics: ["ai"] },
+];
 
 export type NoteTopic = (typeof noteTopics)[number];
 
@@ -75,6 +84,16 @@ export function getAllNotes(): NoteMeta[] {
 // 글이 하나라도 있는 주제만
 export function getNoteTopicCounts() {
   return noteTopics.map((t) => ({ ...t, count: getNotes(t.slug).length })).filter((t) => t.count > 0);
+}
+
+export function getNoteGroups() {
+  const topics = getNoteTopicCounts();
+  return noteGroups
+    .map((g) => {
+      const items = topics.filter((t) => g.topics.includes(t.slug));
+      return { name: g.name, icon: g.icon, count: items.reduce((sum, t) => sum + t.count, 0), topics: items };
+    })
+    .filter((g) => g.topics.length > 0);
 }
 
 export function getNoteSource(topic: string, slug: string) {

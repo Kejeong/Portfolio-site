@@ -149,6 +149,17 @@ a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outlin
 .sb-link small { margin-left: auto; color: var(--muted); font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .sb-link:hover { background: var(--hover); }
 .sb-link.on { background: var(--accent-soft); font-weight: 500; }
+.sb-link.sub { padding-left: 26px; }
+button.sb-head { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+button.sb-head:hover { background: var(--hover); }
+.sb-link svg.sb-chev, .sb-tg svg.sb-chev { width: 12px; height: 12px; stroke: var(--muted); transition: transform 0.15s; }
+.sb-link small + svg.sb-chev { margin-left: 2px; }
+svg.sb-chev.open { transform: rotate(90deg); }
+.sb-row { display: flex; align-items: center; }
+.sb-row > .sb-link { flex: 1; min-width: 0; }
+.sb-tg { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border: 0; border-radius: 5px; background: none; cursor: pointer; padding: 0; }
+.sb-tg svg { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.sb-tg:hover { background: var(--hover); }
 .sb-link.off { color: var(--muted); cursor: default; }
 .sb-link.off:hover { background: none; }
 .sb-link.off svg { stroke: var(--muted); }
@@ -328,7 +339,7 @@ article > .prose:first-of-type > h2[id]:first-child { border-top: 0; padding-top
   .photo { width: 112px; }
   .me { border-bottom: 0; margin-bottom: 8px; padding-bottom: 8px; }
   .sb-nav { flex-direction: row; flex-wrap: wrap; gap: 4px; justify-content: center; }
-  .sb-nav .grp, .sb-nav a[href^="/blog/category/"], .sb-nav a[href^="/notes/"] { display: none; }
+  .sb-nav .grp, .sb-nav .sb-link.sub, .sb-nav .sb-head, .sb-nav .sb-tg, .sb-nav a[href^="/blog/tag/"], .sb-nav a[href^="/notes/"] { display: none; }
   .sb-link { background: var(--btn-bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
   .sb-link svg, .sb-link small { display: none; }
   .note-sum { display: none; }
