@@ -70,15 +70,6 @@ order: 1
 - **데이터 서버**: 앱 서버와 분리한 EC2에 Kafka, PostgreSQL(+pgvector), Elasticsearch, Redis를 두고 파일은 S3에 저장합니다
 - **외부 API**: 토스 결제, 카카오, 메일, OpenAI, 배송 조회, Slack 알림
 
-## 프로젝트 구조
-
-```
-{service}/src/main/java/com/backend/boundedContext/{context}
-├── in       # 컨트롤러, 이벤트 리스너, 스케줄러
-├── app      # 유스케이스, Facade
-├── domain   # 엔티티, 상태 규칙, ErrorCode
-└── out      # Repository, 외부 연동 어댑터
-```
 
 ## 모듈 분리 설계
 
@@ -87,7 +78,7 @@ order: 1
 - **데이터 소유**: 각 서비스는 자기 스키마만 읽고 씁니다
 - **서비스 간 연결**: 다른 서비스의 데이터는 내부 API나 Kafka 이벤트로만 얻습니다
 
-### 프로젝트 구조
+### 1. 프로젝트 구조
 
 ```
 beadv8_2_TRSS_BE/
@@ -106,7 +97,7 @@ beadv8_2_TRSS_BE/
 └── ai-service/                # AI 추천·챗봇
 ```
 
-### 서비스별 역할
+### 2. 서비스별 역할
 
 | 모듈 | 담당 |
 | --- | --- |
@@ -123,7 +114,7 @@ beadv8_2_TRSS_BE/
 - **알림 구분**: `common`의 Slack 알림은 장애·배치 실패 같은 운영 알림이고, 사용자에게 가는 알림은 `notification-service`가 맡습니다
 - **반품과 환불**: 주문 상태를 바꾸는 반품은 market, 돈이 움직이는 환불은 payment가 맡습니다. 반품이 승인되면 market이 이벤트를 발행하고 payment가 환불합니다
 
-### DB 분리
+### 3. DB 분리
 
 PostgreSQL 하나에서 서비스마다 스키마와 DB 계정을 따로 두었습니다.
 
@@ -142,7 +133,7 @@ PostgreSQL 하나에서 서비스마다 스키마와 DB 계정을 따로 두었�
 - **계정 권한**: 서비스 계정은 자기 스키마만 소유하고, 슈퍼유저는 초기화·백업·장애 대응에만 씁니다. 팀원 디버깅과 Grafana 조회용으로 모든 스키마를 읽기만 하는 `readonly_user`를 두었고, `ALTER DEFAULT PRIVILEGES`로 나중에 생기는 테이블도 읽을 수 있게 했습니다
 - **초기화**: 스키마와 계정은 `infra/postgres/init/01-init-schemas.sh`가 만들어서, 서비스를 추가할 때 스크립트에 몇 줄만 더하면 됩니다
 
-### 서비스 간 통신
+### 4. 서비스 간 통신
 
 | 방식 | 언제 | 규칙 |
 | --- | --- | --- |
