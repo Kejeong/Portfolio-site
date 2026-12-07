@@ -71,6 +71,10 @@ function readDir(dir: string) {
     });
 }
 
+function readPublishedProjects() {
+  return readDir("projects").filter((p) => !p.data.draft);
+}
+
 // [[위키링크]] 대상 찾기: 글, 프로젝트, 스터디 노트 순서 (slug 또는 제목)
 function resolveLink(target: string): string | undefined {
   const key = target.toLowerCase();
@@ -78,7 +82,7 @@ function resolveLink(target: string): string | undefined {
     (p) => !p.data.draft && (p.slug.toLowerCase() === key || String(p.data.title ?? "").toLowerCase() === key),
   );
   if (post) return `/blog/${post.slug}`;
-  const project = readDir("projects").find(
+  const project = readPublishedProjects().find(
     (p) => p.slug.toLowerCase() === key || String(p.data.title ?? "").toLowerCase() === key,
   );
   if (project) return `/projects/${project.slug}`;
@@ -121,13 +125,13 @@ export function getCategoryCounts() {
 }
 
 export function getProjects(): ProjectMeta[] {
-  return readDir("projects")
+  return readPublishedProjects()
     .map((p) => ({ slug: p.slug, ...(p.data as Omit<ProjectMeta, "slug">) }))
     .sort((a, b) => a.order - b.order);
 }
 
 export function getProject(slug: string) {
-  const p = readDir("projects").find((x) => x.slug === slug);
+  const p = readPublishedProjects().find((x) => x.slug === slug);
   if (!p) return null;
   return {
     meta: { slug, ...(p.data as Omit<ProjectMeta, "slug">) },

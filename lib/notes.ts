@@ -27,6 +27,14 @@ export const noteGroups = [
 
 export type NoteTopic = (typeof noteTopics)[number];
 
+export const noteSeriesPages = [
+  { topic: "spring", slug: "jpa-practice", title: "Spring Boot + JPA 실전 (김영한)" },
+  { topic: "vue", slug: "getting-started", title: "Vue 3 시작하기" },
+  { topic: "vue", slug: "fundamentals", title: "Vue 3 기본 문법" },
+  { topic: "vue", slug: "components", title: "Vue 3 컴포넌트" },
+  { topic: "vue", slug: "practice", title: "실습" },
+] as const;
+
 export type NoteMeta = {
   topic: string;
   slug: string;

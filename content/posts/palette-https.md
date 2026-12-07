@@ -11,13 +11,13 @@ cover: 80 → 443 · Let's Encrypt
 summary: 인증서 발급부터 http → https 전환, 90일마다 돌아오는 자동 갱신과 실패 알림까지
 ---
 
-팔레트는 처음에 http로만 서비스했습니다. 그런데 기능이 늘수록 https가 꼭 필요해졌습니다.
+팔레트는 처음에 http로만 서비스했습니다. 그런데 기능이 늘수록 https 인증서가 필요해졌습니다.
 
 - **배송 웹훅**: 배송 추적에 쓰는 Delivery Tracker는 https 주소로만 콜백을 보냅니다
 - **로그인 쿠키**: 인증 쿠키에 `Secure`를 붙여 https에서만 오가게 하려면 https가 먼저 있어야 합니다
 - **결제와 개인정보**: 예치금 충전, 주소, 연락처가 오가는 서비스라 평문 통신은 둘 수 없었습니다
 
-그래서 무료 인증서인 **Let's Encrypt**로 Nginx에 HTTPS를 붙였습니다. 팀에서 함께 적용한 내용을 정리한 기술 노트입니다.
+그래서 무료 인증서인 **Let's Encrypt**로 Nginx에 HTTPS를 붙였습니다.
 
 ## 세 번에 나눠 붙인 이유
 
@@ -88,4 +88,4 @@ Let's Encrypt 인증서는 90일짜리라 갱신을 잊으면 서비스가 바�
 | 90일마다 만료된다 | 매일 cron 갱신, 바뀌었을 때만 reload |
 | 갱신 실패를 늦게 알면 서비스가 멈춘다 | 실패나 20일 이하면 Slack 알림 |
 
-HTTPS를 붙인 덕분에 Delivery Tracker 웹훅도 받을 수 있게 됐습니다. 배송 추적 연동은 [Delivery Tracker 글](/blog/delivery-tracker)에 정리했습니다.
+HTTPS를 붙인 덕분에 Delivery Tracker 웹훅도 받을 수 있게 됐습니다. 

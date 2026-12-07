@@ -21,7 +21,7 @@ export default function ExperiencePage() {
                 {e.company}
                 <small>{e.role}</small>
               </h3>
-              <p>{e.summary}</p>
+              {e.summary && <p>{e.summary}</p>}
               {/* 상세 페이지가 없는 경력은 맡은 일을 목록에서 바로 보여준다 */}
               {!("detail" in e && e.detail) && e.points.length > 0 && (
                 <ul>

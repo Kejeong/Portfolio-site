@@ -1,27 +1,51 @@
 import Link from "next/link";
 import type { NoteMeta } from "@/lib/notes";
 
-// 스터디 노트 목록: 순서대로, series가 바뀌는 곳에 묶음 제목을 넣는다
+export function NoteRows({ notes }: { notes: NoteMeta[] }) {
+  return (
+    <ul className="note-rows" role="list">
+      {notes.map((note) => (
+        <li key={note.slug}>
+          <Link href={`/notes/${note.topic}/${note.slug}`} className="note">
+            <span className="note-copy">
+              <span className="note-title">{note.title}</span>
+              {note.summary && <span className="note-sum">{note.summary}</span>}
+            </span>
+            <span className="note-arrow" aria-hidden="true">→</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function NoteList({ notes }: { notes: NoteMeta[] }) {
   if (notes.length === 0) return <p className="muted">아직 노트가 없어요</p>;
-  let prev: string | undefined;
+
+  // 기존 학습 순서를 유지하면서 연속된 시리즈를 한 묶음으로 보여준다.
+  const groups: { series?: string; notes: NoteMeta[] }[] = [];
+  for (const note of notes) {
+    const current = groups[groups.length - 1];
+    if (current && current.series === note.series) {
+      current.notes.push(note);
+    } else {
+      groups.push({ series: note.series, notes: [note] });
+    }
+  }
+
   return (
     <div className="notes">
-      {notes.map((n) => {
-        // 묶음이 끝나고 묶음 없는 노트가 이어지면 "그 외"로 구분한다
-        const label = n.series ?? (prev ? "그 외" : undefined);
-        const head = label && n.series !== prev ? <h4 className="note-series">{label}</h4> : null;
-        prev = n.series;
-        return (
-          <div key={n.slug}>
-            {head}
-            <Link href={`/notes/${n.topic}/${n.slug}`} className="note">
-              <span className="note-title">{n.title}</span>
-              {n.summary && <span className="note-sum">{n.summary}</span>}
-            </Link>
-          </div>
-        );
-      })}
+      {groups.map((group) => (
+        <div key={group.notes[0].slug}>
+          {(groups.length > 1 || (group.series && group.notes.length > 1)) && (
+            <h3 className="note-series">
+              {group.series || "개별 노트"}
+              <span className="note-count">{group.notes.length}편</span>
+            </h3>
+          )}
+          <NoteRows notes={group.notes} />
+        </div>
+      ))}
     </div>
   );
 }

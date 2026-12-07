@@ -5,6 +5,7 @@ type: 실무, (주)클라우드랩
 summary: 한화오션 HSE 점검, 협력사 장비 안전점검, 문서관리
 tech: [Java, Spring Boot, MyBatis, Oracle, WebSquare, Vue.js]
 order: 0
+draft: true
 ---
 
 ## 설계 기준

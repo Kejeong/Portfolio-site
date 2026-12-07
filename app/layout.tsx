@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   const postCount = getPosts().length;
   const paletteCount = getTags().find((t) => t.tag === "팔레트")?.count ?? 0;
-  const projectCount = getProjects().filter((p) => p.slug !== "cloudlab").length;
+  const projectCount = getProjects().length;
   const pdfs = { resume: hasPublicFile(profile.resumePdf), portfolio: hasPublicFile(profile.portfolioPdf) };
 
   return (

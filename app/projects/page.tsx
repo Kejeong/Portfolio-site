@@ -6,7 +6,7 @@ import Tags from "@/components/Tags";
 export const metadata: Metadata = { title: "Projects" };
 
 export default function ProjectsPage() {
-  const projects = getProjects().filter((p) => p.slug !== "cloudlab");
+  const projects = getProjects();
   return (
     <section className="sec">
       <h2 className="sec-title">PROJECTS</h2>
