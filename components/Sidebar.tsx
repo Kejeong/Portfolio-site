@@ -104,8 +104,10 @@ export default function Sidebar({ categories, noteTopics, postCount, projectCoun
         <nav className="sb-nav">
           <div className="grp">포트폴리오</div>
           {item("/", icons.person, "소개", undefined, pathname === "/")}
+          {/* 잠시 숨김: 이력서·포트폴리오 PDF
           {pdfItem(profile.resumePdf, "이력서", pdfs.resume)}
           {pdfItem(profile.portfolioPdf, "포트폴리오", pdfs.portfolio)}
+          */}
           {item("/projects", icons.folder, "프로젝트", projectCount, pathname.startsWith("/projects"))}
           {item("/experience", icons.case, "경력 및 교육", undefined, pathname.startsWith("/experience"))}
 
