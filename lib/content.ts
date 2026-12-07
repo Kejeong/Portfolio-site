@@ -42,6 +42,8 @@ export type ProjectMeta = {
   github?: string;
   link?: string;
   plan?: string; // 기획서 주소
+  apiDocs?: string; // API 명세서 주소 (예: /projects/palette-api-docs.html)
+  demo?: string; // 시연영상 주소 (예: /projects/palette-demo.mp4)
   order: number;
 };
 

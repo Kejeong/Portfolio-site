@@ -26,7 +26,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
   const hasPlan = !m.plan && !!getPlan(slug);
   const erdPage = !!getErd(slug);
   const hasErd = sections.some((x) => x.id === "ERD");
-  const hasLinks = m.github || m.link || m.plan || hasPlan || hasErd || erdPage;
+  const hasLinks = m.github || m.link || m.plan || hasPlan || hasErd || erdPage || m.apiDocs || m.demo;
 
   return (
     <div className="with-toc">
@@ -79,6 +79,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
                       ERD <i>↓</i>
                     </a>
                   )
+                )}
+                {m.apiDocs && (
+                  <a href={m.apiDocs} target="_blank" rel="noreferrer">
+                    API 명세서 <i>↗</i>
+                  </a>
+                )}
+                {m.demo && (
+                  <a href={m.demo} target="_blank" rel="noreferrer">
+                    시연영상 <i>↗</i>
+                  </a>
                 )}
               </div>
             </div>

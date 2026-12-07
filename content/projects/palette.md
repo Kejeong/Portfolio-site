@@ -73,23 +73,6 @@ order: 1
 ## 프로젝트 구조
 
 ```
-beadv8_2_TRSS_BE
-├── common                 # 공통: 보안·예외·Outbox·Kafka, 서비스 간 이벤트·DTO
-├── gateway
-├── member-service
-├── market-service
-├── payment-service
-├── settlement-service
-├── delivery-service
-├── notification-service
-├── ai-service
-├── load-test              # k6 부하 테스트
-└── infra                  # Docker Compose, Nginx, 모니터링, 배포 스크립트
-```
-
-각 서비스 안은 도메인 컨텍스트마다 같은 구조를 씁니다.
-
-```
 {service}/src/main/java/com/backend/boundedContext/{context}
 ├── in       # 컨트롤러, 이벤트 리스너, 스케줄러
 ├── app      # 유스케이스, Facade
@@ -169,23 +152,6 @@ PostgreSQL 하나에서 서비스마다 스키마와 DB 계정을 따로 두었�
 - **인증**: 사용자 JWT는 Gateway가 검증합니다. Gateway가 생기기 전 전환 기간에는 각 서비스가 같은 `JWT_SECRET`으로 직접 검증했습니다
 - **경로 소유**: API 경로마다 어느 서비스 소유인지 문서로 정해 두고 라우팅 기준으로 썼습니다
 
-### 배포와 포트
-
-| 서비스 | 포트 | 실행 위치 | 주요 의존 |
-| --- | --- | --- | --- |
-| `gateway` | 8000 | EC2-A Compose | Redis(rate limit) |
-| `member-service` | 8081 | EC2-A Compose | Postgres, Redis(리프레시 토큰, 로그인 시도, 이메일 인증), Kafka, 카카오 API |
-| `market-service` | 8082 | EC2-A Compose | Postgres, Kafka, Elasticsearch |
-| `payment-service` | 8083 | EC2-A Compose | Postgres, Kafka |
-| `settlement-service` | 8084 | EC2-A Compose | Postgres, Kafka |
-| `delivery-service` | 8085 | EC2-A Compose | Postgres, Kafka |
-| `notification-service` | 8086 | EC2-A Compose | Postgres, Kafka |
-| `ai-service` | 8087 | EC2-A k3s | Postgres(pgvector), Kafka, LLM API |
-| Postgres · Kafka · Elasticsearch · Redis | 5432 · 9092 · 9200 · 6379 | EC2-B Compose | - |
-
-- **요청 경로**: 외부 요청은 Nginx(80/443) → Gateway(8000) → 각 서비스 순서로 들어오고, 서비스 포트는 EC2 밖으로 열지 않았습니다
-- **메모리 관리**: EC2-A 한 대에 JVM 8개와 k3s가 함께 올라가서, 컨테이너마다 메모리 상한(`mem_limit`)과 `Xmx`를 정해 두었습니다 (market은 1GB)
-
 ## 설계
 
 ### 설계 기준
@@ -207,26 +173,26 @@ PostgreSQL 하나에서 서비스마다 스키마와 DB 계정을 따로 두었�
 - **서비스 분리**: 주문, 재고, 결제가 한 트랜잭션으로 묶인 모놀리스를 장애 격리와 도메인별 병렬 개발을 위해 7개 서비스와 Gateway로 나눴습니다
 - **Outbox, Kafka**: 커밋 후 바로 발행하면 전송이 실패했을 때 이벤트가 사라지기 때문에 Transactional Outbox를 선택했고, 전달은 실패해도 메시지를 다시 읽을 수 있는 보관과 재처리, 같은 주문의 이벤트를 차례대로 처리하는 순서 보장이 필요해 Kafka로 결정했습니다
 
-## 개발
+## 개발과정
 
-### 결제와 이벤트 정합성
+### 1. 결제와 이벤트 정합성
 
 - **결제 연결**: 서비스를 나누면서 주문과 결제를 함께 롤백할 수 없고 시간 초과가 나면 결제가 됐는지 알 수 없어서, PAYING 상태와 같은 멱등 키로 다시 호출하는 방식으로 응답을 받지 못한 결제도 하나의 결과로 수렴시키고 반영할 수 없으면 취소로 보상했습니다 
 - **이벤트 발행**: DB 커밋과 이벤트 발행이 따로 실패하면 정산과 배송이 서로 다른 상태를 보게 되어, Outbox 패턴과 Kafka로 대상별 순서를 보장하고 컨슈머 중복 처리를 막았습니다 
 - **반품, 환불**: 재고 복원과 이벤트 발행을 한 트랜잭션으로 묶고 환불 확인 스케줄러를 더해 환불 누락을 알림으로 잡아내도록 했습니다
 
-### 동시성과 중복 처리
+### 2. 동시성과 중복 처리
 
 - **만료 직전 결제**: 만료 직전의 결제와 만료 스케줄러가 같은 주문을 동시에 처리하는 문제를 비관적 락과 상태 재확인으로 막아 결제, 취소, 만료 중 하나만 반영되게 했습니다 
 - **교착 방지**: 잠금 순서를 상품(ID 오름차순), 주문 순으로 고정해 교착이 생길 여지를 없앴습니다
 - **중복 주문**: Idempotency-Key와 유니크 인덱스, 장바구니 잠금으로 중복 주문과 재고 중복 차감을 막았습니다 
 - **배치 처리**: id 커서로 나눠 건 단위로 처리해 한 건이 실패해도 다른 주문에는 영향이 없도록 했습니다
 
-### 배송 추적 연동
+### 3. 배송 추적 연동
 
 - **Delivery Tracker**: 송장을 등록하면 웹훅을 걸고, 콜백은 신호로만 받아 확인 워커가 직접 조회해 배송 완료를 반영합니다. 초당 호출 제한, 웹훅 만료 전 재등록, 발송 2일 뒤 안전망 조회로 놓치는 배송이 없게 했습니다
 
-### AI 추천과 개발 방식
+### 4. AI 추천과 에이전트 활용
 
 - **AI 추천**: 임베딩은 요청 경로 밖에서 미리 만들고 기피 성분은 SQL 하드 필터로 제외해서, 외부 장애가 있어도 추천은 응답하고 기피 성분 상품은 추천되지 않습니다
 - **개발 방식**: 로컬에서 Claude Code 하네스를 설계, 개발, 테스트, QA 에이전트로 나눠 썼고, PR 공유 스킬과 ERROR 알림 봇을 팀 스킬로 만들었습니다
@@ -235,7 +201,7 @@ PostgreSQL 하나에서 서비스마다 스키마와 DB 계정을 따로 두었�
 
 ### 서버 구성과 배포
 
-- **앱 서버 (EC2-A, t3.large)**: Docker Compose로 Nginx, Gateway, 서비스 6개, 모니터링을 띄웠습니다. 서비스마다 컨테이너를 나누되 서버 한 대에서 명령 하나로 함께 올리고 내릴 수 있어서 Compose를 골랐습니다
+- **앱 서버 (EC2-A, t3.large)**: Docker Compose로 Nginx, Gateway, 서비스 7개, 모니터링을 띄웠습니다. 서비스마다 컨테이너를 나누되 서버 한 대에서 명령 하나로 함께 올리고 내릴 수 있어서 Compose를 골랐습니다
 - **AI 서비스 (k3s + HPA)**: LLM API를 부르는 AI 요청은 응답이 느리고 몰릴 때가 많아서, 다른 서비스와 떼어 k3s에 올리고 HPA로 이 서비스만 늘어나게 했습니다. 앱 서버 메모리(8GB) 안에 들어오도록 최대 2개로 제한했습니다
 - **데이터 서버 (EC2-B, t3.medium)**: Kafka, PostgreSQL(서비스별 스키마 + pgvector), Elasticsearch, Redis를 앱 서버와 분리했습니다. 메모리를 추정해 보니 앱 서버만 6.6~8.5GB, 데이터 쪽이 3.3GB로 한 대에 담을 수 없었고, 앱을 다시 배포하거나 앱 쪽 메모리가 부족해져도 데이터 저장소는 영향을 받지 않게 하려는 목적도 있었습니다
 - **메모리 상한**: JVM 8개가 한 서버를 나눠 쓰다 보니 하나가 메모리를 다 차지하면 다른 서비스까지 죽을 수 있어서, 컨테이너마다 `mem_limit`과 `Xmx`를 정해 두었습니다
@@ -249,12 +215,12 @@ PostgreSQL 하나에서 서비스마다 스키마와 DB 계정을 따로 두었�
 
 ## 내가 맡은 일
 
-커밋 300여 개로 주문, 배송, 공통 이벤트 기반, AI 추천을 주로 맡았습니다.
+주문, 배송, 공통 이벤트 기반, AI 추천을 주로 맡았습니다.
 
 - **공통 기반**: 프로젝트 뼈대와 공통 클래스, 이벤트 공통 규격(DomainEvent, EventEnvelope)을 만들고 Transactional Outbox(테이블, 릴레이, 스케줄러)를 도입해 Kafka 발행으로 전환했습니다. 컨슈머 중복 처리(processed_event)도 추가했습니다
 - **장바구니·주문**: 장바구니, 주문 생성·조회·취소, 예치금 결제 요청, 같은 Idempotency-Key 재요청 시 첫 응답 반환, 결제 만료 취소 스케줄러, 수동·7일 자동 구매 확정과 구매 확정 이벤트, 판매자 주문 항목 조회를 구현했습니다
 - **동시성**: 판매 중지·삭제로 주문이 취소될 때 상품 → 주문 순서로 잠그도록 바꿔 교착을 막았습니다
 - **반품·환불**: 반품 환불 확인 스케줄러와 환불 지연 알림(주문당 한 번)을 추가하고, 회원 탈퇴 검사에 환불 전 반품 주문을 포함했습니다
-- **배송 서비스**: delivery-service 모듈을 새로 만들고 배송 도메인, 송장 등록, Delivery Tracker 연동(GraphQL, 초당 호출 제한, 웹훅·확인 워커), 관리자 수동 완료, 배송 추적 실패 목록을 구현했습니다
+- **배송 서비스**: delivery-service 모듈을 새로 만들고 배송 도메인, 송장 등록, Delivery Tracker 연동(GraphQL, 초당 호출 제한, 웹훅, 확인 워커), 관리자 수동 완료, 배송 추적 실패 목록을 구현했습니다
 - **AI 추천**: Spring AI 임베딩과 추천 상품 사본 테이블, 성분 태깅·임베딩 스케줄러, 피하는 성분 하드 필터와 유사도 정렬을 한 번에 하는 SQL, 맞춤 상품·크리에이터 추천 API를 만들었습니다
-- **모니터링**: Actuator와 Prometheus 메트릭을 도입하고, 인증 없이 열리는 경로를 health와 prometheus로 좁혔습니다
+- **모니터링**: Grafana와 Prometheus 메트릭을 도입하여 앱 상태와 운영 로그를 같이 확인했습니다.
