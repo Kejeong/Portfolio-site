@@ -3,9 +3,20 @@ title: 팔레트 (Palette)
 period: 26.09 — 26.11
 type: 팀 프로젝트, 5명
 summary: 여러 셀러의 뷰티, 의류 상품을 한 곳에서 사고파는 입점형 이커머스 플랫폼
-tech: [Java, Spring Boot, JPA, PostgreSQL, pgvector, Redis, Kafka, Spring AI, Spring Batch, Docker, AWS, Grafana]
+tech:
+  - Java
+  - Spring Boot
+  - JPA
+  - PostgreSQL
+  - pgvector
+  - Redis
+  - Kafka
+  - Spring AI
+  - Spring Batch
+  - Docker
+  - AWS
+  - Grafana
 github: https://github.com/Kejeong/Palette_BE
-link: https://palette-shop.duckdns.org/
 order: 1
 ---
 
