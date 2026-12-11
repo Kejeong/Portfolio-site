@@ -89,10 +89,12 @@ const result = eval(req.body.expression);
 
 Spring 프로젝트에서는 특히 알아둘 만한 유형입니다.
 
+```java
 // 사용자 입력을 SpEL(Spring 표현식)로 파싱
 ExpressionParser parser = new SpelExpressionParser();
 parser.parseExpression(userInput).getValue();
 // userInput = "T(java.lang.Runtime).getRuntime().exec('calc')"
+```
 
 표현식 언어는 "값 계산"용인데 **자바 클래스를 직접 호출하는 기능**까지 있어서, 입력이 통제되지 않으면 곧바로 명령 실행으로 이어집니다. 과거 Spring4Shell 취약점도 이 계열입니다.
 
@@ -138,4 +140,20 @@ new ProcessBuilder("ping", "-c", "1", ip).start();
 "명령과 데이터를 섞지 않는다"가 인젝션 계열 공격의 공통 방어 원칙이다.
 
 
+*SQL 인젝션*
+코드 인젝션의 한 기법으로 클라이언트의 입력값을 조작하여 악의적인 SQL 구문을 삽입해 데이터베이스를 비정상적으로 조작
+
+예를들어, 입력값을 SQL 문자열에 직접 붙이면 위험
+```java
+String sql = "SELECT * FROM users WHERE name = '" + name + "'";
+```
+
+대신에 
+```java
+String sql = "SELECT * FROM users WHERE name = ?";
+PreparedStatement ps = connection.prepareStatement(sql);
+ps.setString(1, name);
+```
+
+setString이 실제 값을 넣는 파라미터 바인딩이다. 사용자가 SQL 문법처럼 보이는 값을 입력해도, 데이터베이스는 문자열 값으로 읽음
 
