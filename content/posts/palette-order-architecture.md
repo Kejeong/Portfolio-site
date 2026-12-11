@@ -7,7 +7,7 @@ tags:
   - 결제
 cover:
 summary:
-draft: true
+draft: false
 ---
 
 
