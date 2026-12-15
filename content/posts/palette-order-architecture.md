@@ -5,7 +5,8 @@ category: BackEnd
 tags:
   - 주문
   - 결제
-cover:
+  - 팔레트
+cover: 주문 코드 설계
 summary:
 draft: false
 ---

@@ -2,8 +2,12 @@
 title: 결제, 취소, 만료 중 하나만 반영되게 비관적 락 쓰기
 date: 2026-11-08
 category: Database
-tags: [동시성, 비관적 락, 주문, 팔레트]
-cover: FOR UPDATE · 상태 재확인
+tags:
+  - 동시성
+  - 비관적 락
+  - 주문
+  - 팔레트
+cover: FOR UPDATE 비관적락, 상태 재확인
 summary: 15분 만료 직전에 들어온 결제와 만료 스케줄러가 같은 주문을 동시에 건드릴 때, 하나만 남게 한 방법
 ---
 

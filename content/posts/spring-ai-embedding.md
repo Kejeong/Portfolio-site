@@ -2,8 +2,13 @@
 title: Spring AI와 pgvector로 피부 맞춤 상품 추천 만들기
 date: 2026-11-15
 category: BackEnd
-tags: [Spring AI, OpenAI, pgvector, 임베딩, 팔레트]
-cover: 설문 ↔ 상품 · 코사인 거리
+tags:
+  - Spring AI
+  - OpenAI
+  - pgvector
+  - 임베딩
+  - 팔레트
+cover: AI 추천
 summary: 임베딩이 무엇인지부터, 언제 만들고 어디에 저장해 추천 SQL 한 번으로 쓰는지까지
 ---
 

@@ -2,8 +2,12 @@
 title: 같은 주문 요청이 여러 번 와도 주문은 하나만 (멱등성)
 date: 2026-10-30
 category: BackEnd
-tags: [멱등성, Idempotency-Key, 동시성, 팔레트]
-cover: Idempotency-Key · UNIQUE
+tags:
+  - 멱등성
+  - Idempotency-Key
+  - 동시성
+  - 팔레트
+cover: 멱등키, 중복결제
 summary: 중복 클릭과 네트워크 재시도로 재고가 여러 번 빠지지 않도록, 멱등 키와 장바구니 잠금, 유니크 인덱스를 함께 쓴 이유
 ---
 

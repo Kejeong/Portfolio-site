@@ -4,8 +4,8 @@ date: 2026-12-15
 category: BackEnd
 tags:
   - 팔레트
-cover:
-summary:
+cover: 주문-재고 부하테스트
+summary: 재고100개에 300명이 동시 주문할 경우, 발생되는 잠금 대기와 락 대기시간 줄이기
 draft: false
 ---
 ## 한눈에 보기

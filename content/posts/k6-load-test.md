@@ -2,8 +2,12 @@
 title: k6 부하 테스트로 재고 정합성과 병목 확인하기
 date: 2026-11-22
 category: BackEnd
-tags: [테스트, k6, Grafana, 팔레트]
-cover: k6 run · 300 VUs
+tags:
+  - 테스트
+  - k6
+  - Grafana
+  - 팔레트
+cover: "k6실행, 가상사용자: 300명"
 summary: 재고 100개에 300명이 동시에 주문해도 재고와 돈이 맞는지, 어디까지 버티고 무엇이 병목인지
 ---
 
