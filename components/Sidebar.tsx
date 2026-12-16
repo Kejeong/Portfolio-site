@@ -108,7 +108,6 @@ export default function Sidebar({ categories, noteGroups, postCount, paletteCoun
             <Image src={profile.photo} alt={`${profile.name} 프로필 사진`} width={156} height={156} priority />
           </Link>
           <h1>{profile.name}</h1>
-          <div className="role">{profile.role}</div>
           <div className="sns">
             <a href={profile.github} target="_blank" rel="noreferrer">
               GitHub
