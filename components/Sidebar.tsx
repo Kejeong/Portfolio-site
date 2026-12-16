@@ -109,7 +109,6 @@ export default function Sidebar({ categories, noteGroups, postCount, paletteCoun
           </Link>
           <h1>{profile.name}</h1>
           <div className="role">{profile.role}</div>
-          <p>{profile.sideIntro}</p>
           <div className="sns">
             <a href={profile.github} target="_blank" rel="noreferrer">
               GitHub
