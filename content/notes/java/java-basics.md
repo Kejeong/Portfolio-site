@@ -7,100 +7,203 @@ tags:
 summary: 클래스, 인터페이스, 상속, 다형성, 캡슐화 등 Java 기본 개념 정리
 source: notion
 ---
+## Java 핵심 개념 정리
+
 ## 1. 객체지향과 메서드
 
-- **클래스(Class)** — 객체가 가질 필드와 메서드를 정의한다.
-- **객체(Object)** — 클래스를 바탕으로 생성한 인스턴스다.
-- **인터페이스(Interface)** — 구현체가 제공해야 할 동작을 정의한다. 클래스는 `implements`로 인터페이스를 구현한다.
-- **상속(Inheritance)** — `extends`로 상위 클래스의 기능을 물려받는다. 하위 클래스는 필요한 메서드를 재정의할 수 있다.
-- **다형성(Polymorphism)** — 상위 클래스나 인터페이스 타입으로 여러 구현체를 다룬다. 재정의된 인스턴스 메서드는 실제 객체의 구현이 실행된다.
-- **캡슐화(Encapsulation)** — 내부 상태를 숨기고, 공개 메서드를 통해 상태를 조회하거나 변경하도록 한다.
+|개념|설명|
+|---|---|
+|클래스|객체가 가질 필드와 메서드를 정의|
+|객체|클래스를 바탕으로 생성한 인스턴스|
+|인터페이스|구현체가 제공해야 할 동작 정의 (`implements`)|
+|상속|`extends`로 상위 클래스 기능을 물려받고, 필요하면 재정의|
+|다형성|상위 클래스/인터페이스 타입으로 여러 구현체를 다룸. 재정의된 인스턴스 메서드는 **실제 객체의 구현**이 실행됨|
+|캡슐화|내부 상태를 숨기고 공개 메서드로만 조회·변경|
 
-**오버로딩**은 같은 이름의 메서드를 매개변수 목록을 다르게 해서 선언하는 것이다. 반환 타입만 바꿔서는 오버로딩할 수 없다.
+**오버로딩 vs 오버라이딩**
 
-**오버라이딩**은 상위 타입에 선언된 인스턴스 메서드를 재정의하는 것이다. `@Override`는 부모 클래스의 메서드를 재정의할 때와 인터페이스의 메서드를 구현할 때 사용한다. `static` 메서드에는 오버라이딩 대신 **숨김(hiding)**이 적용된다.
+- **오버로딩**: 같은 이름, **매개변수 목록이 다른** 메서드. 반환 타입만 다르면 불가.
+- **오버라이딩**: 상위 타입의 인스턴스 메서드 재정의. 부모 메서드 재정의·인터페이스 구현 시 `@Override` 사용.
+- `static` 메서드는 오버라이딩이 아니라 **숨김(hiding)**이 적용됨.
 
 ## 2. `==`, `equals()`, `hashCode()`, `toString()`
 
-|항목|핵심 개념|
+|항목|핵심|
 |---|---|
-|`==`|기본형은 값을 비교하고, 참조형은 같은 객체를 가리키는지 비교한다.|
-|`equals()`|객체가 논리적으로 같은지 비교한다. 기본 `Object.equals()`는 객체의 동일성을 비교하며, `String`은 문자열 내용을 비교하도록 재정의한다.|
-|`hashCode()`|객체의 해시값을 반환한다. `HashMap`과 `HashSet`이 키나 원소를 찾는 데 사용한다.|
-|`toString()`|객체를 설명하는 문자열을 반환한다.|
+|`==`|기본형은 값 비교, 참조형은 같은 객체인지 비교|
+|`equals()`|논리적 동등성 비교. 기본 `Object.equals()`는 동일성 비교, `String`은 내용 비교로 재정의됨|
+|`hashCode()`|해시값 반환. `HashMap`/`HashSet`이 탐색에 사용|
+|`toString()`|객체를 설명하는 문자열 반환|
 
-```
 String a = new String("hello");
 String b = new String("hello");
 
 System.out.println(a == b);      // false — 서로 다른 객체
-System.out.println(a.equals(b)); // true — 문자열 내용이 같음
-```
+System.out.println(a.equals(b)); // true  — 내용이 같음
 
-값을 기준으로 `equals()`를 재정의한다면 `hashCode()`도 같은 기준으로 재정의한다. **`equals()`가 `true`인 두 객체는 같은 해시값을 가져야 한다.** 서로 다른 객체가 같은 해시값을 갖는 경우도 있으며, 이를 해시 충돌이라고 한다.
+**규칙**: `equals()`가 `true`인 두 객체는 **같은 `hashCode()`**를 가져야 한다. 반대로 해시값이 같아도 다른 객체일 수 있다(해시 충돌).
+
+`HashSet`은 `hashCode`로 버킷을 찾고 `equals`로 동등성을 확인해 중복을 제거한다. `equals`만 재정의하면 값이 같은 객체가 다른 버킷에 들어가 중복 제거가 깨진다. `HashMap`의 key도 마찬가지이므로, **둘은 항상 같은 필드 기준으로 함께 재정의**한다.
 
 ## 3. `String`, `StringBuilder`, `StringBuffer`
 
-- **`String`** — 한 번 생성하면 내용을 바꿀 수 없는 불변 객체다.
-- **`StringBuilder`** — 내용을 변경할 수 있다. 메서드 호출을 동기화하지 않으며, 한 스레드에서 문자열을 반복해서 조립할 때 주로 사용한다.
-- **`StringBuffer`** — 내용을 변경할 수 있고, 스레드 안전을 위해 필요한 메서드 호출을 동기화한다.
+|타입|특징|
+|---|---|
+|`String`|불변 객체|
+|`StringBuilder`|변경 가능, 동기화 없음. 단일 스레드에서 문자열 반복 조립 시 사용|
+|`StringBuffer`|변경 가능, 메서드 동기화로 스레드 안전|
 
-`StringBuilder`와 `StringBuffer`의 `append()`는 내용을 바꾼 뒤 **같은 객체**를 반환한다. 반환된 객체에 다음 메서드를 이어서 호출하는 방식이 **메서드 체이닝**이다.
+`append()`는 변경 후 **같은 객체를 반환**하므로 메서드 체이닝이 가능하다.
 
-```
 String text = new StringBuilder()
         .append("hello")
         .append(" ")
         .append("world")
         .toString();
-```
 
 ## 4. 컬렉션과 제네릭
 
-| 타입     | 특징                                      | 대표 구현체                                |
-| ------ | --------------------------------------- | ------------------------------------- |
-| `List` | 순서가 있고, 인덱스로 접근하며, 중복을 허용한다.            | `ArrayList`                           |
-| `Set`  | 중복 원소를 허용하지 않는다. 순서 보장 여부는 구현체마다 다르다.   | `HashSet`, `LinkedHashSet`, `TreeSet` |
-| `Map`  | 키와 값을 묶어 저장한다. 키는 중복될 수 있고 값은 중복될 수 있다. | `HashMap`, `LinkedHashMap`, `TreeMap` |
+|타입|특징|대표 구현체|
+|---|---|---|
+|`List`|순서 있음, 인덱스 접근, 중복 허용|`ArrayList`|
+|`Set`|중복 불가, 순서는 구현체마다 다름|`HashSet`, `LinkedHashSet`, `TreeSet`|
+|`Map`|키-값 쌍. **키는 중복 불가**, 값은 중복 가능|`HashMap`, `LinkedHashMap`, `TreeMap`|
 
-`HashMap`과 `HashSet`은 순회 순서를 보장하지 않는다. `LinkedHashMap`과 `LinkedHashSet`은 기본적으로 삽입 순서를 유지하고, `TreeMap`과 `TreeSet`은 정렬 기준에 따라 순회한다. **`Map`의 키는 중복될 수 없으며, 같은 키에 `put()`을 호출하면 기존 값을 바꾼다.**
+- `Hash*`: 순회 순서 보장 안 됨
+- `LinkedHash*`: 삽입 순서 유지
+- `Tree*`: 정렬 기준대로 순회
+- 같은 키에 `put()`하면 기존 값을 **덮어씀**
 
-**제네릭**은 `List<String>`이나 `Map<String, Integer>`처럼 사용할 타입을 지정하는 기능이다. 컴파일 시점에 타입을 검사하며, `int` 같은 기본형을 타입 인자로 전달할 때는 `Integer` 같은 래퍼 타입을 사용한다.
+**제네릭**: `List<String>`, `Map<String, Integer>`처럼 타입을 지정하고 컴파일 시점에 검사한다. 기본형은 타입 인자로 못 쓰므로 `Integer` 같은 래퍼 타입을 사용한다.
+
+> 원문의 "키는 중복될 수 있고"는 오타로 보여 "키는 중복 불가"로 바로잡았습니다.
 
 ## 5. 예외 처리
 
-- **`try` / `catch`** — 예외가 발생할 수 있는 코드를 실행하고 발생한 예외를 처리한다.
-- **`finally`** — 일반적으로 예외 발생 여부와 관계없이 실행한다.
-- **`throw` / `throws`** — `throw`는 예외를 던지는 문장이고, `throws`는 메서드 선언부에 전달할 수 있는 예외를 명시한다.
-- **Checked 예외** — `IOException`처럼 컴파일러가 처리를 확인한다. `catch`로 처리하거나 `throws`로 선언한다.
-- **Unchecked 예외** — `NullPointerException`, `IllegalArgumentException` 등이다. 컴파일러가 처리나 선언을 강제하지 않는다.
-- **사용자 정의 예외** — `Exception`이나 `RuntimeException` 등을 상속해 필요한 예외 타입을 만든다.
-- **`try-with-resources`** — 파일이나 스트림처럼 닫아야 하는 `AutoCloseable` 자원을 블록 종료 시 자동으로 닫는다.
+- **`try` / `catch`**: 예외가 날 수 있는 코드 실행 및 처리
+- **`finally`**: 일반적으로 예외 여부와 무관하게 실행
+- **`throw` / `throws`**: `throw`는 예외를 던지는 문장, `throws`는 메서드 선언부에 던질 수 있는 예외 명시
+- **Checked 예외**: `IOException` 등. `catch` 또는 `throws` 필수
+- **Unchecked 예외**: `NullPointerException`, `IllegalArgumentException` 등. 강제 없음
+- **사용자 정의 예외**: `Exception` / `RuntimeException` 상속
+- **`try-with-resources`**: `AutoCloseable` 자원을 블록 종료 시 자동 close
 
 ## 6. 람다와 Stream
 
-**람다**는 `n -> n > 0`처럼 전달할 동작을 짧게 표현하는 문법이다. 추상 메서드가 하나인 **함수형 인터페이스**에 사용할 수 있다.
+- **람다**: `n -> n > 0`처럼 동작을 짧게 표현. **함수형 인터페이스**(추상 메서드 1개)에 사용.
+- **Stream**: 데이터를 선택·변환·집계하는 API
+    - 중간 연산: `filter()`, `map()`, `sorted()`
+    - 종료 연산: `count()`, `collect()` (호출 시점에 실제 실행)
 
-**Stream**은 데이터를 선택·변환·집계하는 API다. `filter()`는 조건에 맞는 원소를 고르고, `map()`은 원소를 변환하며, `sorted()`는 정렬한다. 이런 중간 연산은 `count()`나 `collect()` 같은 종료 연산이 호출될 때 실행된다.
-
-```
 long count = numbers.stream()
         .filter(n -> n > 0)
         .count();
-```
 
-## 7. 날짜, 시간 API
+- **Optional**: (원문에 내용 없음 → 보충 필요. 예: 값이 없을 수 있음을 표현하는 컨테이너, `orElse()`, `ifPresent()`, `map()`)
+
+##  7. 날짜·시간 API
 
 |타입|용도|
 |---|---|
-|`LocalDate`|날짜만 표현한다.|
-|`LocalDateTime`|시간대 정보 없이 날짜와 시각을 표현한다.|
-|`Instant`|타임라인상의 한 시점을 표현한다.|
-|`ZonedDateTime`|시간대와 함께 날짜와 시각을 표현한다.|
-|`DateTimeFormatter`|날짜·시간을 문자열로 출력하거나 문자열을 날짜·시간으로 해석한다.|
+|`LocalDate`|날짜만|
+|`LocalDateTime`|시간대 없는 날짜+시각|
+|`Instant`|타임라인상의 한 시점|
+|`ZonedDateTime`|시간대 포함 날짜+시각|
+|`DateTimeFormatter`|날짜·시간 ↔ 문자열 변환|
 
 ## 8. HTTP와 JSON
 
-- **HTTP**는 클라이언트와 서버가 요청·응답을 주고받는 프로토콜이다. `GET`은 조회, `POST`는 데이터 제출이나 처리 요청, `PUT`은 리소스의 생성 또는 대체, `DELETE`는 삭제 요청에 사용한다.
-- **상태 코드**는 응답 결과를 나타낸다. `200`은 성공, `201`은 생성, `400`은 잘못된 요청, `401`은 유효한 인증 정보가 필요한 경우, `403`은 접근 거부, `404`는 리소스를 찾을 수 없는 경우를 뜻한다.
-- **JSON**은 구조화된 데이터를 주고받기 위한 텍스트 형식이다. 객체는 `{}`, 배열은 `[]`로 표현하고, 객체의 키와 문자열에는 큰따옴표를 사용한다. 예시는 `{"name":"Java","active":true}`다.
+**HTTP 메서드**
+
+- `GET` 조회 / `POST` 제출·처리 요청 / `PUT` 생성 또는 대체 / `DELETE` 삭제
+
+**상태 코드**
+
+|코드|의미|
+|---|---|
+|200|성공|
+|201|생성됨|
+|400|잘못된 요청|
+|401|유효한 인증 정보 필요|
+|403|접근 거부|
+|404|리소스 없음|
+
+**JSON**: 구조화 데이터를 주고받는 텍스트 형식. 객체 `{}`, 배열 `[]`, 키와 문자열은 큰따옴표.  
+예: `{"name":"Java","active":true}`
+
+## 9==🟡. 동시성(멀티스레드)==
+
+**스레드와 프로세스**
+
+- 프로세스 = 실행 중인 프로그램
+- 스레드 = 프로그램 안에서 실제로 코드를 실행하는 일꾼
+- **Heap은 스레드끼리 공유, Stack은 스레드마다 따로**
+
+```java
+// Runnable + 람다 (권장)
+Thread t1 = new Thread(() -> {
+    System.out.println("작업 실행: " + Thread.currentThread().getName());
+});
+t1.start();   // 반드시 start()! run() 직접 호출은 새 스레드를 만들지 않음
+```
+
+**스레드 상태**: `NEW → RUNNABLE → (BLOCKED / WAITING / TIMED_WAITING) → RUNNABLE → TERMINATED`
+
+|상태|의미|
+|---|---|
+|NEW|생성만 됨 (`start()` 전)|
+|RUNNABLE|실행 중 또는 실행 대기|
+|BLOCKED|락을 얻으려고 대기 (`synchronized`)|
+|WAITING|다른 스레드를 무기한 대기 (`join()`, `wait()`)|
+|TIMED_WAITING|시간 제한 대기 (`sleep(1000)`)|
+|TERMINATED|종료|
+
+---
+**동시성 이슈**: 여러 스레드가 같은 Heap 데이터를 동시에 건드리면 발생
+
+```java
+class Counter {
+    int count = 0;
+    void increment() { count++; }   // 안전하지 않음!
+}
+```
+`count++`은 **읽기 → +1 → 쓰기** 3단계다. 두 스레드가 동시에 0을 읽고 각각 1을 쓰면 2번 증가했는데 결과가 1인 **경쟁 상태(Race Condition)**가 된다.
+
+**해결 도구** 
+1. synchronized : 한 번에 한 스레드만 진입 (락)
+2. volatile : 변수 값을 메인 메모리에서 읽고 쓰도록 보장
+3. Atomic 클래스: 락 없이 안전하게 (CAS 방식)
+4. 동시성 컬렉션 : ConcurrentHashMap, CopyOnWriteArrayList
+
+---
+데드락
+서로가 가진 락을 기다리며 영원히 멈추는 상태
+```
+스레드 A: 락1 보유 → 락2 기다림
+스레드 B: 락2 보유 → 락1 기다림   → 둘 다 영원히 대기
+```
+해결방안) 락을 항상 같은 순서로 획득, 락 범위 최소화
+
+---
+### ExecutorService (스레드 풀)
+스레드를 매번 만들면 비용이 크기 때문에, 미리 만들어 둔 스레드를 재사용한다.
+``` java
+ExecutorService pool = Executors.newFixedThreadPool(4);
+
+Future<Integer> f = pool.submit(() -> 1 + 2);   // 결과를 돌려받는 작업
+System.out.println(f.get());                     // 3
+
+pool.shutdown();   // 종료 안 하면 프로그램이 안 끝남
+```
+더 편한 비동기 조합은 CompletableFuture를 쓴다.
+
+---
+### Java21: 가상 스레드
+가상 스레드는 JVM이 관리하는 가벼운 스레드라 많이 생성 가능
+=> I/O 대기가 많은 서버에 특히 유리
+
+
+### 10. 불변 객체와 설계 습관
+
+- `final`, 불변 클래스, `record`
+- SOLID 원칙 (SRP, OCP, LSP, ISP, DIP)
