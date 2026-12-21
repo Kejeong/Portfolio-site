@@ -95,9 +95,11 @@ String text = new StringBuilder()
     - 중간 연산: `filter()`, `map()`, `sorted()`
     - 종료 연산: `count()`, `collect()` (호출 시점에 실제 실행)
 
+```java
 long count = numbers.stream()
         .filter(n -> n > 0)
         .count();
+```
 
 - **Optional**: (원문에 내용 없음 → 보충 필요. 예: 값이 없을 수 있음을 표현하는 컨테이너, `orElse()`, `ifPresent()`, `map()`)
 
