@@ -1,11 +1,24 @@
 import fs from "fs";
 import path from "path";
 import matter from "gray-matter";
-import { marked } from "marked";
+import { Marked } from "marked";
+import { markedHighlight } from "marked-highlight";
+import hljs from "highlight.js";
 import { fromObsidian } from "./obsidian";
 import { getAllNotes, getNoteSource } from "./notes";
 
 const root = path.join(process.cwd(), "content");
+
+// 코드 블록 문법 색상. 언어를 모르거나 mermaid면 그대로 둔다(mermaid는 Mermaid.tsx가 처리).
+const marked = new Marked(
+  markedHighlight({
+    langPrefix: "hljs language-",
+    highlight(code, lang) {
+      if (lang === "mermaid" || !hljs.getLanguage(lang)) return code.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return hljs.highlight(code, { language: lang }).value;
+    },
+  }),
+);
 
 function toDate(v: unknown): string {
   if (v instanceof Date) return v.toISOString().slice(0, 10);
