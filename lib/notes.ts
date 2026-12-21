@@ -67,7 +67,7 @@ function readTopic(topic: string) {
         title: data.title ?? f.replace(/\.md$/, ""),
         date: toDate(data.date),
         order: Number(data.order ?? 999),
-        series: data.series,
+        series: data.series || undefined,
         tags: data.tags ?? [],
         summary: data.summary ?? "",
       };
