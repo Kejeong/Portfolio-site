@@ -38,9 +38,8 @@ summary: 재고 100개에 300명이 동시에 주문해도 재고와 돈이 맞�
 
 처리량을 더 올리지 못한 이유를 Grafana 지표로 따라가 봤습니다.
 
-[![부하 테스트 중 Grafana JVM 대시보드: CPU 사용률, Load, 스레드 수, GC 비율](/posts/palette-load-test-jvm.png)](/posts/palette-load-test-jvm.png)
+![[Pasted image 20261221184247.png]]
 
-그림을 누르면 크게 볼 수 있습니다.
 
 - **서버 CPU**: 2코어 서버의 CPU가 99%까지 올랐고, Load는 17.6까지 치솟았습니다
 - **스레드**: 대기 스레드가 270여 개까지 늘었습니다
